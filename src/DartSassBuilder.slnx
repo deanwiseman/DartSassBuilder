@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../package/build/DartSassBuilder.props" />
+    <File Path="../package/build/DartSassBuilder.targets" />
+    <File Path="../README.md" />
+  </Folder>
+  <Project Path="DartSassBuilder.DirectoryTests/DartSassBuilder.DirectoryTests.csproj">
+    <BuildDependency Project="DartSassBuilder/DartSassBuilder.csproj" />
+  </Project>
+  <Project Path="DartSassBuilder.ExcludeTests/DartSassBuilder.ExcludeTests.csproj">
+    <BuildDependency Project="DartSassBuilder/DartSassBuilder.csproj" />
+  </Project>
+  <Project Path="DartSassBuilder.Tests/DartSassBuilder.Tests.csproj">
+    <BuildDependency Project="DartSassBuilder/DartSassBuilder.csproj" />
+  </Project>
+  <Project Path="DartSassBuilder/DartSassBuilder.csproj" />
+</Solution>
