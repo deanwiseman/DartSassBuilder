@@ -1,41 +1,49 @@
-using System.IO;
-using Xunit;
+// ReSharper disable InconsistentNaming
 
-namespace DartSassBuilder.Tests
+namespace DartSassBuilder.Tests;
+
+/// <summary>
+/// Tests that generated CSS files are created in the expected locations and that excluded files are not produced.
+/// </summary>
+public class FileTests
 {
-	// This project is configured to run DartSassBuilder in DartSassBuilder.Tests.csproj
-	public class FileTests
-	{
-		private readonly string _fileDirectory;
+    private static string workingDir;
 
-		public FileTests()
-		{
-			_fileDirectory = Path.Join(Directory.GetParent(Directory.GetCurrentDirectory()).Parent.Parent.FullName, "test-files");
-		}
+    [Before(Class)]
+    public static async Task GenerateFiles()
+    {
+        workingDir = Helper.GetTestDir<FileTests>();
+        await Helper.GenerateFiles(workingDir, ["./"]);
+    }
 
-		[Theory]
-		[InlineData("test-new-format.css")]
-		[InlineData("test-indented-format.css")]
-		public void FileExistsTest(string cssFileName)
-		{
-			var cssFilePath = Path.Join(_fileDirectory, cssFileName);
+    /// <summary>
+    /// Ensures that the builder produces CSS files for both the new and indented Sass formats.
+    /// </summary>
+    [Test]
+    [Arguments("test-new-format.css")]
+    [Arguments("test-indented-format.css")]
+    public async Task FileExistsTest(string cssFileName)
+    {
+        var cssFilePath = Path.Join(workingDir, cssFileName);
 
-			Assert.True(File.Exists(cssFilePath));
+        await Assert.That(File.Exists(Path.Join(workingDir, cssFileName))).IsTrue();
 
-			File.Delete(cssFilePath);
-		}
+        File.Delete(cssFilePath);
+    }
 
-		[Theory]
-		[InlineData("", "_ignored.css")]
-		[InlineData("bin", "bin-file.css")]
-		[InlineData("logs", "logs-file.css")]
-		[InlineData("node_modules", "app.css")]
-		[InlineData("obj", "obj-file.css")]
-		public void ExcludedFilesTest(string subFolder, string cssFileName)
-		{
-			var cssFilePath = Path.Join(_fileDirectory, subFolder, cssFileName);
+    /// <summary>
+    /// Validates that files placed in common excluded locations (root, "bin", "logs", "node_modules", "obj") are not produced.
+    /// </summary>
+    [Test]
+    [Arguments("", "_ignored.css")]
+    [Arguments("bin", "bin-file.css")]
+    [Arguments("logs", "logs-file.css")]
+    [Arguments("node_modules", "app.css")]
+    [Arguments("obj", "obj-file.css")]
+    public async Task ExcludedFilesTest(string subFolder, string cssFileName)
+    {
+        var cssFilePath = Path.Join(workingDir, subFolder, cssFileName);
 
-			Assert.False(File.Exists(cssFilePath));
-		}
-	}
+        await Assert.That(File.Exists(cssFilePath)).IsFalse();
+    }
 }

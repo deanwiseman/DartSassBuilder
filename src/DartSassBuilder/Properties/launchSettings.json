@@ -1,8 +1,8 @@
 {
   "profiles": {
     "DartSassBuilder": {
-      "commandName": "Project",
-      "commandLineArgs": "../../../../DartSassBuilder.Tests"
+      "commandLineArgs": "../../../../DartSassBuilder.Tests",
+      "commandName": "Project"
     }
   }
 }

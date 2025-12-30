@@ -44,11 +44,13 @@
 
     <Message Text="Evaluating Sass files" Importance="$(DartSassMessageLevel)" />
     <PropertyGroup>
-      <_DartSass_HashFiles>@(SassFile->'%(FullPath)-%(ModifiedTime)')</_DartSass_HashFiles>
-    </PropertyGroup>
+		<_DartSass_HashFiles>
+			@(SassFile->'%(FullPath)-%(Length)-%(ModifiedTime)')
+		</_DartSass_HashFiles>
+	</PropertyGroup>
 
     <!-- calculate hash over files & over relevant settings -->
-    <Hash ItemsToHash="$(_DartSass_HashFiles)-$(DartSassOutputStyle)">
+    <Hash ItemsToHash="$(_DartSass_HashFiles)-$(DartSassOutputStyle)-$(Version)">
       <Output TaskParameter="HashResult" PropertyName="DartSassBuilderDependencyHash" />
     </Hash>
 
@@ -74,8 +76,8 @@
 -->
   <Target Name="DartSass_BuildArgsFromFileList" 
           DependsOnTargets="DartSass_DetermineBuildNeeded"
-          BeforeTargets="BeforeBuild"  
-          Condition="'$(_DartSassHashChanged)-$(DartSassShouldBuildBasedOnSassFiles)' == 'true-true' ">
+          BeforeTargets="BeforeBuild"
+          Condition="'$(_DartSassHashChanged)'=='true' AND '$(DartSassShouldBuildBasedOnSassFiles)'=='true'">
     <PropertyGroup>
       <_SassFileList>@(SassFilesToCompile->'&quot;%(FullPath)&quot;', ' ')</_SassFileList> <!-- all valid files, space seperated, surrounded with quotes -->
       <DartSassBuilderArgs>files $(_SassFileList) --outputstyle $(DartSassOutputStyle) --level $(DartSassOutputLevel)</DartSassBuilderArgs>

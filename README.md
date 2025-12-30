@@ -1,152 +1,111 @@
+﻿<div align="center">
+
 # DartSassBuilder
 
-> A dart-compiled version of [LibSassBuilder](https://github.com/johan-v-r/LibSassBuilder), using [DartSassHost](https://github.com/Taritsyn/DartSassHost)
+A high-performance, dart-compiled version of [LibSassBuilder](https://github.com/johan-v-r/LibSassBuilder), using [DartSassHost](https://github.com/Taritsyn/DartSassHost)
 
-| Build                                                                              | NuGet Package                                                                                                  | .NET Global Tool                                                                                                       | Downloads                                                                                                              |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ![Build](https://github.com/deanwiseman/DartSassBuilder/workflows/Build/badge.svg) | [![Nuget](https://img.shields.io/nuget/vpre/DartSassBuilder)](https://www.nuget.org/packages/DartSassBuilder/) | [![.NET Tool](https://img.shields.io/nuget/vpre/DartSassBuilder)](https://www.nuget.org/packages/DartSassBuilder-Tool) | ![NuGet Downloads](https://img.shields.io/nuget/dt/DartSassBuilder)													|
+[![GitHub Release](https://img.shields.io/github/v/release/deanwiseman/DartSassBuilder?style=for-the-badge)](https://github.com/deanwiseman/DartSassBuilder/releases)
+[![GitHub License](https://img.shields.io/github/license/deanwiseman/DartSassBuilder?style=for-the-badge)](blob/main/LICENSE)
+[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/deanwiseman/DartSassBuilder/dotnet-core.yml?style=for-the-badge)](https://github.com/deanwiseman/DartSassBuilder/releases)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/DartSassBuilder?style=for-the-badge)](https://www.nuget.org/packages/DartSassBuilder)
+</div>
 
-## [Nuget Package](https://www.nuget.org/packages/DartSassBuilder)
+---
 
-`DartSassBuilder` NuGet package adds a build task to compile Sass files to `.css`. It's compatible with both MSBuild (VS) and `dotnet build`.
+## 🚀 Key Features
 
-No configuration is required, it will compile the files implicitly on project build.
+- **Blazing Fast:** Supports **Parallel Processing** with an optimized **V8 Object Pool** to minimize initialization overhead.
+- **Smart Rebuilds:** Built-in **SHA256 Hashing** ensures files are only overwritten if the compiled content actually changed.
+- **Fault Tolerant:** Processes all files even if some contain errors, providing a complete report at the end.
+- **Modern .NET:** Fully supports **.NET 8, 9, and 10**.
+- **Incremental MSBuild:** Advanced change detection in `.targets` for faster development cycles.
 
-- ### Optionally provide arguments (see _Options_ below):
+---
+
+## :package: [NuGet Package](https://www.nuget.org/packages/DartSassBuilder)
+
+The `DartSassBuilder` package integrates directly into your build pipeline. It works out-of-the-box with MSBuild and `dotnet build`.
+
+### Customizing the Build
+Fine-tune the behavior in your `.csproj`:
 
 ```xml
 <PropertyGroup>
-  <!-- outputstyle option -->
-  <DartSassOutputStyle>compressed</DartSassOutputStyle>
+  <DartSassParallelism>4</DartSassParallelism>
+
+  <DartSassOutputStyle Condition="'$(Configuration)' == 'Release'">compressed</DartSassOutputStyle>
   <DartSassOutputStyle Condition="'$(Configuration)' == 'Debug'">expanded</DartSassOutputStyle>
-  <!-- level option -->
-  <DartSassOutputLevel>verbose</DartSassOutputLevel>
-  <!-- msbuild output level -->
+  
+  <DartSassOutputLevel>default</DartSassOutputLevel>
+  
   <DartSassMessageLevel>High</DartSassMessageLevel>
 </PropertyGroup>
 ```
 
-- ### Or take control of what files to process
-
+### Manual File Selection
 ```xml
 <PropertyGroup>
-  <!-- take full-control -->
   <EnableDefaultSassItems>false</EnableDefaultSassItems>
 </PropertyGroup>
 
 <ItemGroup>
-  <!-- add files manually -->
-  <SassFile Include="Vendor/**/*.scss" />
-  <SassFile Include="Styles/**/*.scss" Exclude="Styles/unused/**" />
+  <SassFile Include="Styles/main.scss" />
+  <SassFile Include="Vendor/**/*.scss" Exclude="Vendor/legacy/**" />
 </ItemGroup>
-```
-
-- ### Or ignore all previous options (except for `<DartSassMessageLevel>`) and determine the arguments to the tool yourself
-
-```xml
-<PropertyGroup>
-  <!-- Take even more full-control -->
-  <DartSassBuilderArgs>directory "$(MSBuildProjectDirectory)"</DartSassBuilderArgs>
-  <!-- msbuild output level -->
-  <DartSassMessageLevel>High</DartSassMessageLevel>
-</PropertyGroup>
 ```
 
 ---
 
-## [.NET Global Tool](https://www.nuget.org/packages/DartSassBuilder)
+## :desktop: [.NET Global Tool](https://www.nuget.org/packages/DartSassBuilder-Tool)
 
-Install:
+Install the CLI tool globally:
 
-```
-dotnet tool install --global DartSassBuilder
-```
-
-Use:
-
-```
-dsb [optional-path] [options]
-dsb help
-dsb help directory
-dsb help files
+```bash
+dotnet tool install --global DartSassBuilder-Tool
 ```
 
-## Generic options
+### Usage
+The tool uses a verb-based CLI for directory or file-based processing:
 
-```
--l, --level      Specify the level of output (silent, default, verbose)
-
---outputstyle    Specify the style of output (compressed, compact, nested, expanded)
-```
-
-## Directory command (default)
-
-Scans a directory recursively to generate .css files
-
-```
--e, --exclude    (Default: bin obj logs node_modules) Specify explicit directories to exclude. Overrides the default.
-
---help           Display this help screen.
-
---version        Display version information.
-
-value pos. 0     Directory in which to run. Defaults to current directory.
+```bash
+dsb directory [path] [options]
+dsb files [file1] [file2] [options]
 ```
 
-Example:
+### Options
+| Option | Description |
+| :--- | :--- |
+| `-p, --parallelism` | Max number of concurrent V8 engine instances (Default: 4). |
+| `--outputstyle` | Style: `compressed`, `compact`, `nested`, `expanded`. |
+| `-l, --level` | Output level: `silent`, `default`, `verbose`. |
+| `-e, --exclude` | (Directory only) Explicit directories to exclude. |
 
-```
-dsb directory
-dsb directory sources/styles -e node_modules
-dsb directory sources/styles -e node_modules -l verbose
-```
+### Examples
+```bash
+# Compile current directory with default 4 threads
+dsb directory .
 
-Files in the following directories are excluded by default:
+# Compile with 8 threads for larger projects
+dsb directory . -p 8
 
-- `bin`
-- `obj`
-- `logs`
-- `node_modules`
-
-## Files command (default)
-
-Processes the files given on the commandline
-
-```
---help           Display this help screen.
-
---version        Display version information.
-
-value pos. 0     File(s) to process.
-```
-
-Example:
-
-```
-dsb files sources/style/a.scss sources/vendor/b.scss
-dsb files sources/style/a.scss sources/vendor/b.scss -l verbose
+# Exclude specific folders
+dsb directory . -e node_modules .git .vs
 ```
 
 ---
 
 ## Requirements
 
-`DartSassBuilder` can be installed on any project, however the underlying build tool requires [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) installed on the machine.
+**Runtime:** Requires [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) or newer installed on the machine.\
+**Project:** Supports projects targeting [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0), [NET 9](https://dotnet.microsoft.com/download/dotnet/9.0), or [NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## Support
+Powered by [DartSassHost](https://github.com/Taritsyn/DartSassHost), including native V8 support for Windows, Linux, and macOS (x64 & arm64).
 
-The support is largely dependant on [DartSassHost](https://github.com/Taritsyn/DartSassHost)
+---
 
-This tool contains the following supporting packages:
-
-- Microsoft.ClearScript.V8.Native.win-x64
-- Microsoft.ClearScript.V8.Native.win-x86
-- Microsoft.ClearScript.V8.Native.linux-x64
-- Microsoft.ClearScript.V8.Native.osx-x64
-- Microsoft.ClearScript.V8.Native.osx-arm64
-
-## Package as nuget package
-
+### Development & Contribution
+To package the tool locally:
 ```powershell
-./package.ps1 -PackageDir 'C:/LocalPackages' -Version '1.4.0.1'
+./package.ps1 -PackageDir 'C:/LocalPackages' -Version '1.2.0'
 ```
