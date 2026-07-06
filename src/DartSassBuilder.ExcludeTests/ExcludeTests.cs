@@ -16,6 +16,7 @@ namespace DartSassBuilder.ExcludeTests
 		[Fact]
 		public void ExcludeFooFilesTest()
 		{
+			// todo: this test fails - failed already before upgrading to .net10
 			var fooFile = Path.Join(_fileDirectory, "foo/foo.css");
 			var barFile = Path.Join(_fileDirectory, "bar/bar.css");
 			var testFile = Path.Join(_fileDirectory, "test.css");
